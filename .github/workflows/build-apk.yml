@@ -2,7 +2,7 @@ name: Build APK
 
 on:
   push:
-    branches: [ chính ]
+    branches: [ main, chính ]
   workflow_dispatch:
 
 jobs:
@@ -27,6 +27,16 @@ jobs:
       - name: Sync Capacitor
         run: npx cap sync android
 
+      - name: Force Landscape Orientation
+        run: |
+          MANIFEST="android/app/src/main/AndroidManifest.xml"
+          sed -i 's/android:screenOrientation="portrait"/android:screenOrientation="landscape"/g' "$MANIFEST"
+          # Nếu chưa có thuộc tính screenOrientation thì chèn vào activity chính
+          if ! grep -q 'screenOrientation' "$MANIFEST"; then
+            sed -i 's/<activity/<activity android:screenOrientation="landscape"/g' "$MANIFEST"
+          fi
+          cat "$MANIFEST"
+
       - name: Setup Java
         uses: actions/setup-java@v4
         with:
@@ -42,5 +52,5 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: tank-game-debug-apk
+          name: tank-game-v0.1-alpha
           path: android/app/build/outputs/apk/debug/app-debug.apk
