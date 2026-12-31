@@ -3,14 +3,40 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
-  <title>Xe tăng 3D</title>
+  <title>LT-1 Tank Game</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <div id="hud">Xe tăng 3D - Demo</div>
+  <!-- Màn hình Loading -->
+  <div id="loading-screen">
+    <img src="assets/logo.png" alt="Logo" id="loading-logo" />
+    <div id="loading-title">tank Game</div>
+    <div id="loading-sub">Đang khởi động LT-1...</div>
+    <div id="loading-bar-wrap"><div id="loading-bar"></div></div>
+  </div>
+
+  <!-- Giao diện chính -->
+  <div id="hud">
+    <div class="hud-title">LT-1</div>
+    <div class="hp-bar-wrap">
+      <div id="hp-bar"></div>
+      <span id="hp-text">200 / 200</span>
+    </div>
+    <div class="modules">
+      <div class="mod-item">
+        <span>Xích:</span>
+        <div class="mod-bar"><div id="mod-track" class="mod-fill"></div></div>
+      </div>
+      <div class="mod-item">
+        <span>Tháp pháo:</span>
+        <div class="mod-bar"><div id="mod-turret" class="mod-fill"></div></div>
+      </div>
+    </div>
+  </div>
+
   <canvas id="game"></canvas>
 
-  <!-- Nút điều khiển ảo -->
+  <!-- Điều khiển cảm ứng -->
   <div id="controls">
     <div class="dpad">
       <button id="btn-up" class="ctrl-btn">▲</button>
