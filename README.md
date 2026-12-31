@@ -6,3 +6,9 @@ Tank game, multiplayer,simple
 + test text
 + ground
 + sky
+# V0.1:
++ move tank with control
++ camera follow
++ map limit
++ shoot
++ sound
