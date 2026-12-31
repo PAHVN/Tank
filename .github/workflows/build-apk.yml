@@ -31,11 +31,17 @@ jobs:
         run: |
           MANIFEST="android/app/src/main/AndroidManifest.xml"
           sed -i 's/android:screenOrientation="portrait"/android:screenOrientation="landscape"/g' "$MANIFEST"
-          # Nếu chưa có thuộc tính screenOrientation thì chèn vào activity chính
           if ! grep -q 'screenOrientation' "$MANIFEST"; then
             sed -i 's/<activity/<activity android:screenOrientation="landscape"/g' "$MANIFEST"
           fi
-          cat "$MANIFEST"
+
+      - name: Set App Logo
+        run: |
+          if [ -f "www/assets/logo.png" ]; then
+            mkdir -p android/app/src/main/res/mipmap-hdpi
+            cp www/assets/logo.png android/app/src/main/res/mipmap-hdpi/ic_launcher.png
+            cp www/assets/logo.png android/app/src/main/res/mipmap-hdpi/ic_launcher_round.png
+          fi
 
       - name: Setup Java
         uses: actions/setup-java@v4
@@ -52,5 +58,5 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: tank-game-v0.1-alpha
+          name: tank-game-v0.2-alpha
           path: android/app/build/outputs/apk/debug/app-debug.apk
