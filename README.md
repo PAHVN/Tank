@@ -15,4 +15,10 @@ Tank game, multiplayer,simple
 # V0.2 alpha:
 + icon app
 + loading screen
-# V0.3 alpha
+# V0.3 alpha:
++ add menu
++ add version text
++ add aiming mode
++ add reload
++ add perlin noise map
++ expand map
