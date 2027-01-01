@@ -40,61 +40,73 @@ jobs:
           python3 -m pip install --upgrade pip
           python3 -m pip install pillow
 
-      - name: Generate Android Icons & Disable Splash
+      - name: Generate Android Icons & Remove Splash Screen
         run: |
           python3 - <<'EOF'
           from PIL import Image
-          import os
+          import os, glob, shutil
 
           src = "www/assets/logo.png"
-          if not os.path.exists(src):
-              print("Không tìm thấy logo.png!")
-              exit(0)
-
-          base = Image.open(src).convert("RGBA")
-
-          # Các thư mục mipmap và kích thước chuẩn của Android
-          sizes = {
-              "mipmap-mdpi": 48,
-              "mipmap-hdpi": 72,
-              "mipmap-xhdpi": 96,
-              "mipmap-xxhdpi": 144,
-              "mipmap-xxxhdpi": 192
-          }
-
           res_dir = "android/app/src/main/res"
-          for folder, size in sizes.items():
-              path = os.path.join(res_dir, folder)
-              os.makedirs(path, exist_ok=True)
-              resized = base.resize((size, size), Image.LANCZOS)
-              resized.save(os.path.join(path, "ic_launcher.png"))
-              resized.save(os.path.join(path, "ic_launcher_round.png"))
-              resized.save(os.path.join(path, "ic_launcher_foreground.png"))
 
-          # Sửa adaptive icon XML nếu có để dùng ảnh thay vì icon mặc định
-          anydpi = os.path.join(res_dir, "mipmap-anydpi-v26")
-          if os.path.isdir(anydpi):
-              for xml_file in ["ic_launcher.xml", "ic_launcher_round.xml"]:
-                  p = os.path.join(anydpi, xml_file)
-                  if os.path.exists(p):
-                      with open(p, "w") as f:
-                          f.write('''<?xml version="1.0" encoding="utf-8"?>
+          # 1. Tạo icon các kích thước
+          if os.path.exists(src):
+              base = Image.open(src).convert("RGBA")
+              sizes = {
+                  "mipmap-mdpi": 48,
+                  "mipmap-hdpi": 72,
+                  "mipmap-xhdpi": 96,
+                  "mipmap-xxhdpi": 144,
+                  "mipmap-xxxhdpi": 192
+              }
+              for folder, size in sizes.items():
+                  path = os.path.join(res_dir, folder)
+                  os.makedirs(path, exist_ok=True)
+                  resized = base.resize((size, size), Image.LANCZOS)
+                  resized.save(os.path.join(path, "ic_launcher.png"))
+                  resized.save(os.path.join(path, "ic_launcher_round.png"))
+                  resized.save(os.path.join(path, "ic_launcher_foreground.png"))
+
+              anydpi = os.path.join(res_dir, "mipmap-anydpi-v26")
+              if os.path.isdir(anydpi):
+                  for xml_file in ["ic_launcher.xml", "ic_launcher_round.xml"]:
+                      p = os.path.join(anydpi, xml_file)
+                      if os.path.exists(p):
+                          with open(p, "w") as f:
+                              f.write('''<?xml version="1.0" encoding="utf-8"?>
           <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
               <background android:drawable="@color/ic_launcher_background"/>
               <foreground android:drawable="@mipmap/ic_launcher_foreground"/>
           </adaptive-icon>''')
 
-          # Tắt splash mặc định trong styles.xml (đổi thành nền tối để không hiện logo Capacitor)
+          # 2. XÓA HOÀN TOÀN ẢNH SPLASH MẶC ĐỊNH CỦA CAPACITOR
+          for splash in glob.glob(os.path.join(res_dir, "drawable*", "splash.png")):
+              os.remove(splash)
+              print("Đã xóa:", splash)
+
+          # 3. Ghi đè styles.xml để không hiện splash, chuyển thẳng sang màu nền tối
           styles_path = os.path.join(res_dir, "values", "styles.xml")
           if os.path.exists(styles_path):
-              with open(styles_path, "r") as f:
-                  content = f.read()
-              # Đổi background splash thành màu tối để màn hình loading của web hiện lên luôn
-              content = content.replace("windowSplashScreenBackground", "windowSplashScreenBackground")
               with open(styles_path, "w") as f:
-                  f.write(content)
+                  f.write('''<?xml version="1.0" encoding="utf-8"?>
+          <resources>
+              <style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">
+                  <item name="android:background">#0d1b2a</item>
+                  <item name="windowSplashScreenBackground">#0d1b2a</item>
+                  <item name="postSplashScreenTheme">@style/AppTheme.NoActionBar</item>
+              </style>
+          </resources>''')
+              print("Đã ghi đè styles.xml")
 
-          print("Đã tạo xong toàn bộ icon!")
+          # 4. Xóa cả file ảnh splash trong các thư mục values nếu có tham chiếu
+          for xml in glob.glob(os.path.join(res_dir, "values*", "*.xml")):
+              with open(xml, "r", encoding="utf-8", errors="ignore") as f:
+                  text = f.read()
+              text = text.replace("@drawable/splash", "@android:color/transparent")
+              with open(xml, "w", encoding="utf-8") as f:
+                  f.write(text)
+
+          print("Hoàn tất xử lý Splash!")
           EOF
 
       - name: Setup Java
