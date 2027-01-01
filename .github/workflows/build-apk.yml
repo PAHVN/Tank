@@ -40,11 +40,11 @@ jobs:
           python3 -m pip install --upgrade pip
           python3 -m pip install pillow
 
-      - name: Generate Android Icons & Remove Splash Screen
+      - name: Generate Android Icons & Hide Capacitor Splash
         run: |
           python3 - <<'EOF'
           from PIL import Image
-          import os, glob, shutil
+          import os, glob
 
           src = "www/assets/logo.png"
           res_dir = "android/app/src/main/res"
@@ -67,38 +67,39 @@ jobs:
                   resized.save(os.path.join(path, "ic_launcher_round.png"))
                   resized.save(os.path.join(path, "ic_launcher_foreground.png"))
 
-              anydpi = os.path.join(res_dir, "mipmap-anydpi-v26")
-              if os.path.isdir(anydpi):
-                  for xml_file in ["ic_launcher.xml", "ic_launcher_round.xml"]:
-                      p = os.path.join(anydpi, xml_file)
-                      if os.path.exists(p):
-                          with open(p, "w") as f:
-                              f.write('''<?xml version="1.0" encoding="utf-8"?>
-          <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
-              <background android:drawable="@color/ic_launcher_background"/>
-              <foreground android:drawable="@mipmap/ic_launcher_foreground"/>
-          </adaptive-icon>''')
-
-          # 2. XÓA HOÀN TOÀN ẢNH SPLASH MẶC ĐỊNH CỦA CAPACITOR
+          # 2. Xóa ảnh splash mặc định
           for splash in glob.glob(os.path.join(res_dir, "drawable*", "splash.png")):
               os.remove(splash)
               print("Đã xóa:", splash)
 
-          # 3. Ghi đè styles.xml để không hiện splash, chuyển thẳng sang màu nền tối
+          # 3. Ghi đè styles.xml NHƯNG GIỮ ĐẦY ĐỦ AppTheme VÀ AppTheme.NoActionBar
           styles_path = os.path.join(res_dir, "values", "styles.xml")
-          if os.path.exists(styles_path):
-              with open(styles_path, "w") as f:
-                  f.write('''<?xml version="1.0" encoding="utf-8"?>
+          with open(styles_path, "w") as f:
+              f.write('''<?xml version="1.0" encoding="utf-8"?>
           <resources>
+
+              <style name="AppTheme" parent="Theme.AppCompat.Light.DarkActionBar">
+                  <item name="colorPrimary">@color/colorPrimary</item>
+                  <item name="colorPrimaryDark">@color/colorPrimaryDark</item>
+                  <item name="colorAccent">@color/colorAccent</item>
+              </style>
+
+              <style name="AppTheme.NoActionBar" parent="Theme.AppCompat.DayNight.NoActionBar">
+                  <item name="windowActionBar">false</item>
+                  <item name="windowNoTitle">true</item>
+                  <item name="android:background">@null</item>
+              </style>
+
               <style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">
                   <item name="android:background">#0d1b2a</item>
                   <item name="windowSplashScreenBackground">#0d1b2a</item>
                   <item name="postSplashScreenTheme">@style/AppTheme.NoActionBar</item>
               </style>
-          </resources>''')
-              print("Đã ghi đè styles.xml")
 
-          # 4. Xóa cả file ảnh splash trong các thư mục values nếu có tham chiếu
+          </resources>''')
+          print("Đã ghi đè styles.xml an toàn")
+
+          # 4. Thay tham chiếu @drawable/splash bằng màu nền tối
           for xml in glob.glob(os.path.join(res_dir, "values*", "*.xml")):
               with open(xml, "r", encoding="utf-8", errors="ignore") as f:
                   text = f.read()
@@ -106,7 +107,7 @@ jobs:
               with open(xml, "w", encoding="utf-8") as f:
                   f.write(text)
 
-          print("Hoàn tất xử lý Splash!")
+          print("Hoàn tất!")
           EOF
 
       - name: Setup Java
