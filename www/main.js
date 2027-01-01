@@ -342,4 +342,54 @@ function animate() {
 
     tank.position.y = hCenter;
 
-    const pitch = Math.atan2(hFront - h
+    const pitch = Math.atan2(hFront - hBack, eps * 2);
+    const roll = Math.atan2(hRight - hLeft, eps * 2);
+
+    // Áp dụng độ nghiêng (dùng rotation trục X/Z cục bộ)
+    hullGroup.rotation.x = -pitch * 0.8;
+    hullGroup.rotation.z = -roll * 0.8;
+    turretGroup.rotation.x = -pitch * 0.4;
+    turretGroup.rotation.z = -roll * 0.4;
+
+    // Camera
+    if (isAiming) {
+      // Góc nhìn sát nòng pháo
+      const scopePos = turretGroup.localToWorld(new THREE.Vector3(0, 1.3, -1.2));
+      camera.position.lerp(scopePos, 1 - Math.pow(0.0005, dt));
+      const lookDir = new THREE.Vector3(0, 0, 20).applyQuaternion(turretGroup.getWorldQuaternion(new THREE.Quaternion()));
+      const lookAtPos = scopePos.clone().add(lookDir);
+      camera.lookAt(lookAtPos);
+    } else {
+      // Góc nhìn thứ 3 sau thân xe
+      const camOffset = new THREE.Vector3(0, 6.2, -11.5).applyQuaternion(tank.quaternion);
+      const desiredCamPos = tank.position.clone().add(camOffset);
+      camera.position.lerp(desiredCamPos, 1 - Math.pow(0.001, dt));
+      const lookTarget = tank.position.clone().add(new THREE.Vector3(0, 1.5, 0));
+      const lookAhead = new THREE.Vector3(0, 0, 4).applyQuaternion(tank.quaternion).add(lookTarget);
+      camera.lookAt(lookAhead);
+    }
+
+    // Cập nhật đạn
+    for (let i = bullets.length - 1; i >= 0; i--) {
+      const b = bullets[i];
+      b.position.addScaledVector(b.userData.dir, 35 * dt);
+      if (b.position.distanceTo(tank.position) > 110 ||
+          Math.abs(b.position.x) > HALF_W + 5 ||
+          Math.abs(b.position.z) > HALF_H + 5) {
+        scene.remove(b);
+        bullets.splice(i, 1);
+      }
+    }
+
+    updateHUD();
+  }
+
+  renderer.render(scene, camera);
+}
+animate();
+
+window.addEventListener('resize', () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
