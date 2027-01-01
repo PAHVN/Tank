@@ -3,41 +3,72 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
-  <title>LT-1 Tank Game</title>
+  <title>LT-1 Tank Game - V0.3 Alpha</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
+
   <!-- Màn hình Loading -->
   <div id="loading-screen">
     <img src="assets/logo.png" alt="Logo" id="loading-logo" />
     <div id="loading-title">tank Game</div>
-    <div id="loading-sub">Đang khởi động LT-1...</div>
+    <div id="loading-sub">Đang khởi động game...</div>
     <div id="loading-bar-wrap"><div id="loading-bar"></div></div>
   </div>
 
-  <!-- Giao diện chính -->
-  <div id="hud">
-    <div class="hud-title">LT-1</div>
-    <div class="hp-bar-wrap">
-      <div id="hp-bar"></div>
-      <span id="hp-text">200 / 200</span>
+  <!-- Menu sảnh chờ (Garage) -->
+  <div id="menu-screen" class="hidden">
+    <div id="version-badge">V0.3 alpha</div>
+    <div class="menu-header">
+      <h1>LT-1 GARAGE</h1>
+      <p>Xe tăng hạng nhẹ • 200 HP • 60 km/h</p>
     </div>
-    <div class="modules">
-      <div class="mod-item">
-        <span>Xích:</span>
-        <div class="mod-bar"><div id="mod-track" class="mod-fill"></div></div>
+    <button id="btn-play">PLAY</button>
+  </div>
+
+  <!-- HUD trong trận -->
+  <div id="hud" class="hidden">
+    <div class="hud-top-left">
+      <div class="hud-title">LT-1</div>
+      <div class="hp-bar-wrap">
+        <div id="hp-bar"></div>
+        <span id="hp-text">200 / 200</span>
       </div>
-      <div class="mod-item">
-        <span>Tháp pháo:</span>
-        <div class="mod-bar"><div id="mod-turret" class="mod-fill"></div></div>
+      <div class="modules">
+        <div class="mod-item">
+          <span>Xích:</span>
+          <div class="mod-bar"><div id="mod-track" class="mod-fill"></div></div>
+        </div>
+        <div class="mod-item">
+          <span>Tháp pháo:</span>
+          <div class="mod-bar"><div id="mod-turret" class="mod-fill"></div></div>
+        </div>
+        <div class="mod-item reload-item">
+          <span>Nạp đạn:</span>
+          <div class="mod-bar"><div id="mod-reload" class="mod-fill reload-fill"></div></div>
+        </div>
       </div>
+    </div>
+
+    <div class="hud-top-right">
+      <div id="speed-text">0 km/h</div>
+      <div id="aim-indicator" class="hidden">◎ ĐANG NGẮM</div>
+    </div>
+
+    <!-- Hồng tâm ngắm -->
+    <div id="crosshair" class="hidden">
+      <div class="ch-line ch-top"></div>
+      <div class="ch-line ch-bottom"></div>
+      <div class="ch-line ch-left"></div>
+      <div class="ch-line ch-right"></div>
+      <div class="ch-dot"></div>
     </div>
   </div>
 
   <canvas id="game"></canvas>
 
   <!-- Điều khiển cảm ứng -->
-  <div id="controls">
+  <div id="controls" class="hidden">
     <div class="dpad">
       <button id="btn-up" class="ctrl-btn">▲</button>
       <div class="row">
@@ -46,7 +77,10 @@
         <button id="btn-right" class="ctrl-btn">▶</button>
       </div>
     </div>
-    <button id="btn-fire" class="fire-btn">BẮN</button>
+    <div class="right-btns">
+      <button id="btn-aim" class="aim-btn">NGẮM</button>
+      <button id="btn-fire" class="fire-btn">BẮN</button>
+    </div>
   </div>
 
   <script type="module" src="main.js"></script>
