@@ -6,9 +6,13 @@ Tank game, multiplayer,simple
 + test text
 + ground
 + sky
-# V0.1:
+# V0.1 alpha:
 + move tank with control
 + camera follow
 + map limit
 + shoot
 + sound
+# V0.2 alpha:
++ icon app
++ loading screen
+# V0.3 alpha
